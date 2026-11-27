@@ -1,0 +1,36 @@
+{
+  "name": "dsh-bnnrealme",
+  "version": "0.1.0",
+  "description": "Bnn 自治调度器 —— 每日自检、上游升级、群聊理解、重启守护、日报",
+  "type": "module",
+  "main": "lib/index.js",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Bnnforce/dsh-bnnrealme.git"
+  },
+  "files": [
+    "lib/**/*.js",
+    "commands/**/*.js",
+    "scripts/**/*.sh",
+    "docs/**/*.md",
+    "cordis.patch.yml",
+    "README.md",
+    "PRIVACY.md",
+    "SECURITY.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "THIRD-PARTY.md"
+  ],
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "autopilot",
+    "self-check",
+    "upstream-upgrade"
+  ],
+  "engines": {
+    "node": ">=20"
+  }
+}
