@@ -1,0 +1,24 @@
+# dsh-bnnrealme —— Loader bundle patch
+#
+# 自治调度器：每日自检 / 上游升级 / 重启守护 / 日报
+#
+# 路径说明（开源规范：不写死绝对路径）：
+#   · 所有路径由 lib/paths.mjs 统一解析
+#   · profileDir 留空 → 运行时按 DSH_HOME/profiles/<当前 profile> 探测
+#   · 工作区根留空 → 优先 BNN_WORKSPACE_ROOT，否则探测
+- insert:
+    - id: bnnrealme
+      name: 'dsh-bnnrealme'
+      config:
+        enabled: true
+        # 留空 = 自动探测，不要在这里写死路径
+        profileDir: ''
+        repoRoot: ''
+        extensionPackPath: ''
+        dataRoot: ''
+        backupDir: ''
+        stateDir: ''
+        # 安全默认：只演练不执行
+        autoUpgrade: false
+        dryRun: true
+        notes: ''

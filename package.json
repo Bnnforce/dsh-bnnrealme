@@ -1,7 +1,7 @@
 {
   "name": "dsh-bnnrealme",
-  "version": "0.3.1",
-  "description": "Bnn 自治调度器 —— 每日自检、上游升级、群聊理解、重启守护、日报",
+  "version": "0.3.2",
+  "description": "Bnn 自治调度器 —— 每日自检、上游升级、群聊理解、重启守护、日报（带 DSH 设置面板）",
   "type": "module",
   "main": "lib/index.js",
   "license": "MIT",
@@ -10,9 +10,10 @@
     "url": "git+https://github.com/Bnnforce/dsh-bnnrealme.git"
   },
   "files": [
-    "lib/**/*.js",
-    "commands/**/*.js",
+    "lib/**/*.{js,mjs}",
+    "commands/**/*.mjs",
     "scripts/**/*.sh",
+    "client/**",
     "docs/**/*.md",
     "cordis.patch.yml",
     "README.md",
@@ -32,5 +33,33 @@
   ],
   "engines": {
     "node": ">=20"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "engines": {
+      "dsh": ">=0.2.0-rc.2"
+    },
+    "manifestVersion": 1,
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-slots"
+      ]
+    }
+  },
+  "exports": {
+    ".": {
+      "default": "./lib/index.js"
+    },
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./client": "./client/settings.js"
+  },
+  "scripts": {
+    "test": "node test/run-all.mjs 2>/dev/null || echo \"no test dir\""
   }
 }

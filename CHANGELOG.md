@@ -2,6 +2,13 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)。
 
+## [0.3.2] - 2026-11-29
+
+### 新增 DSH 设置面板 + Config schema
+
+- 详见仓库提交记录
+
+
 ## [0.1.0] - 2026-11-27
 
 ### Added

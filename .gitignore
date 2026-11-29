@@ -1,0 +1,42 @@
+# 依赖
+node_modules/
+.pnpm-store/
+
+# 构建产物
+dist/
+*.tsbuildinfo
+
+# 测试临时
+test/.tmp/
+.tmp/
+coverage/
+
+# 编辑器/系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# 日志
+*.log
+*.jsonl
+
+# 环境与凭据（绝不能提交）
+.env
+.env.*
+*.token
+*.secret
+*.pem
+*.key
+.credentials
+
+# 备份（含敏感数据）
+*.bak
+*.bak-*
+*.tar
+restart-intent.json
+
+# 运行态
+data/
+.state/
+.state-*/
