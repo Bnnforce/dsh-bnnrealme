@@ -2,7 +2,7 @@
  * 自治状态 — 查看自治调度器状态
  */
 import { dailyRun } from '../lib/index.js';
-import { checkUpstream } from '../lib/upstream.js';
+import { checkUpstream } from '../lib/upstream.mjs';
 
 export default {
   name: ['自治状态', 'autopilot-status'],
