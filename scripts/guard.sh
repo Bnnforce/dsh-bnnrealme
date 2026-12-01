@@ -13,9 +13,19 @@
 
 APP="com.dsharnessmobile.shell"
 ACTIVITY="com.dsharnessmobile.shell/.MainActivity"
-BACKUP_ROOT="/sdcard/DSH/.backup"
-INTENT_FILE="/sdcard/DSH/Bot/dshqqbot/.qqbot-extensions/data/restart-intent.json"
-ALERT_FILE="/sdcard/DSH/Bot/维护/autopilot/GUARD-ALERT.md"
+# ★ 2026-12-01 开源化：路径改为可覆盖，不再写死 /sdcard/DSH。
+#   其他部署（桌面/别的手机/容器）装上去时，写死的路径会指向不存在的地方。
+#   优先 BNN_WORKSPACE_ROOT，其次常见位置探测，最后回退本机历史值。
+WS="${BNN_WORKSPACE_ROOT:-}"
+if [ -z "$WS" ]; then
+  if [ -d "/sdcard/DSH/Bot" ]; then WS="/sdcard/DSH"
+  elif [ -d "$HOME/DSH/Bot" ]; then WS="$HOME/DSH"
+  else WS="/sdcard/DSH"; fi
+fi
+
+BACKUP_ROOT="$WS/.backup"
+INTENT_FILE="$WS/Bot/dshqqbot/.qqbot-extensions/data/restart-intent.json"
+ALERT_FILE="$WS/Bot/维护/autopilot/GUARD-ALERT.md"
 MAX_FAIL=3
 
 fail_count=0
