@@ -1,6 +1,6 @@
 {
   "name": "dsh-bnnrealme",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Bnn 自治调度器 —— 每日自检、上游升级、群聊理解、重启守护、日报（带 DSH 设置面板）",
   "type": "module",
   "main": "lib/index.js",

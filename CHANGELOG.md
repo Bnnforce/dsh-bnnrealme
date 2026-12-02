@@ -2,34 +2,30 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)。
 
-## [0.5.0] - 2026-12-02
+## [0.6.0] - 2026-12-02
 
-### 新增
+### Fixed — 设置页「读不到配置：缺少有效令牌」（与 dsh-bnnbotbox 同一个 bug）
 
-- **真实测试套件** `test/run-all.mjs` —— 18 个断言
+**症状**：设置 → BnnBot 自治调度器显示「读不到配置：缺少有效令牌」，
+**刷新页面才好**。触发条件：**引擎重启之后**。
 
-  原来 `package.json` 的 test 是：
-  ```json
-  "test": "node test/run-all.mjs 2>/dev/null || echo \"no test dir\""
-  ```
-  而该包**根本没有 test 目录** —— `2>/dev/null` 藏错误，`|| echo` 永远返回 0。
-  CI 接 `npm test` 会**假绿**。
+**根因（两个叠加）**：
 
-  现在：
-  - 建了真实测试，覆盖 `dayKeyOf` 跨零点、`parseAt` 合法性、`dueAtOf` 跨天、
-    `fingerprintOf` 归一化、`workspaceRoot` 推导
-  - `package.json` 改为 `"test": "node test/run-all.mjs"`（失败会真的失败）
+1. **口令不落盘**：`settingsToken()` 只存 `globalThis` 的 Symbol。
+   引擎重启 = 新进程 = 新口令，而设置页是浏览器里已经加载好的页面，拿的还是旧口令。
+2. **客户端只在口令为空时才握手**：`token()` 优先返回 `window.__DSH_BNNREALME_TOKEN__`，
+   只要它有值（哪怕是过期的）就永远不握手。403 后只清 `handshaken`（本来就是空），
+   `window` 旧值还在 ⇒ 一直用过期口令重试。
 
-### 修复
+**修法（三层）**：
 
-- **`autonomyEnabled` 面板不可见**：`config.js` 有 schema 但 `settings-route.js` 的 FIELDS 没有
-  已补进面板（13 → 14 项）
+1. **口令落盘** → `{DSH_HOME}/data/dsh-bnnrealme/state/settings-token.txt`（0600）。
+   同一 DSH_HOME 下永远同一个口令，引擎重启不再轮换。
+2. **客户端以握手值为准**：`token()` 改成握手值优先，`window` 全局只当首屏快速路径。
+3. **403 自动自愈**：`request()` 收到 403 就强制重新握手、换新口令**重试一次**。
 
-### 验证
+**验证**：`node -e` 模拟重启 —— 清掉 globalThis Symbol 后口令不变；真机 curl 端到端 200。
 
-测试 18/18 通过
-
----
 ## [0.3.2] - 2026-11-29
 
 ### 新增 DSH 设置面板 + Config schema

@@ -26,14 +26,30 @@ window.__ModuleLoader__.load({
     let handshaken = '';
     let lastResult = null;
 
+    /**
+     * ★ 2026-12-02 修：注入的全局口令可能**过期**（引擎重启后服务端换值，页面还是旧值）。
+     *
+     *   旧逻辑：token() 优先返回 window 全局，只要它有值就**永远不握手** ⇒
+     *   引擎重启后设置页一直 403「缺少有效令牌」，必须手动刷页面。
+     *
+     *   现在：握手成功过就以握手值为准（它是服务端当下的真值），
+     *        window 全局只当「首屏省一次请求」的快速路径。
+     */
     function token() {
+      if (handshaken) return handshaken;
       if (typeof window !== 'undefined' && window[TOKEN_GLOBAL]) return window[TOKEN_GLOBAL];
-      return handshaken;
+      return '';
     }
 
-    async function ensureToken() {
-      const t = token();
-      if (t) return t;
+    /**
+     * 确保拿到口令。
+     * @param {boolean} [force] 忽略已有值，强制向服务端要当前口令
+     */
+    async function ensureToken(force) {
+      if (!force) {
+        const t = token();
+        if (t) return t;
+      }
       try {
         const res = await fetch(HANDSHAKE, { method: 'GET', cache: 'no-store' });
         if (!res.ok) return '';
@@ -46,10 +62,10 @@ window.__ModuleLoader__.load({
       } catch { return ''; }
     }
 
-    async function request(url, method, patch) {
+    /** 发一次请求（不重试）。 */
+    async function fetchOnce(url, method, patch, tk) {
       const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
       const timer = ctrl ? setTimeout(() => ctrl.abort(), 15000) : null;
-      const tk = await ensureToken();
       let res;
       try {
         res = await fetch(url, {
@@ -60,7 +76,7 @@ window.__ModuleLoader__.load({
         });
       } catch (err) {
         if (err && err.name === 'AbortError') {
-          return { ok: true, pending: true, saved: patch, note: '已提交，插件正在重启（本地等待超时）' };
+          return { status: 202, data: { ok: true, pending: true, saved: patch, note: '已提交，插件正在重启（本地等待超时）' } };
         }
         throw err;
       } finally {
@@ -68,10 +84,27 @@ window.__ModuleLoader__.load({
       }
       let data;
       try { data = await res.json(); } catch { throw new Error('HTTP ' + res.status + '（响应不是 JSON）'); }
-      if (res.status === 202 && data && data.ok) return data;
-      if (!res.ok || data.ok === false) {
+      return { status: res.status, data };
+    }
+
+    /**
+     * 发请求；**403 时自动重新握手并重试一次**（2026-12-02）。
+     * 引擎重启后服务端口令变了、页面里还是旧值 —— 这样页面不刷新也能自愈。
+     */
+    async function request(url, method, patch) {
+      let tk = await ensureToken();
+      let out = await fetchOnce(url, method, patch, tk);
+
+      if (out.status === 403) {
+        tk = await ensureToken(true);
+        if (tk) out = await fetchOnce(url, method, patch, tk);
+      }
+
+      const { status, data } = out;
+      if (status === 202 && data && data.ok) return data;
+      if (status >= 400 || data.ok === false) {
         handshaken = '';
-        throw new Error(data.error || ('HTTP ' + res.status));
+        throw new Error(data.error || ('HTTP ' + status));
       }
       return data;
     }
