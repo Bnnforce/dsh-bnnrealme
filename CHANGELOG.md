@@ -2,6 +2,30 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)。
 
+## [0.8.0] - 2026-12-03
+
+### Added — L1 功能总开关（按《插件开关规范》实现）
+
+`enabled: false` 现在的语义是**停掉一切业务**，只保留设置面板。
+
+### 关闭时做的三件事
+
+1. **摘除任务中心执行器** —— 从 registry 删掉 `bnnrealme-daily`。
+   只「不注册」是不够的：`tasks.json` 里的配置还在 ⇒ 每 tick 判定到期 ⇒ 写 `unknown-run` 日志。
+2. **停掉自带定时器** —— `clearInterval(__fallbackTimer)` 并复位 `__mounted`，
+   让下次打开时能重新挂（热重载场景下定时器可能已启动）。
+3. **设置面板保留** —— 关掉后仍可打开面板重新启用（0.7.0 修的死锁不能回退）。
+
+### 验证
+
+新增 `test/r4-master-switch.mjs`（5 条断言）：
+- `apply` 返回 `undefined`
+- 每日任务执行器已摘除
+- `enabled=false` 时仍然走 `inject`（面板挂载路径）
+
+### 相关
+
+- 规范文档：`Bot/文档/开发手册/插件开关规范.md`
 ## [0.7.0] - 2026-12-03
 
 ### Fixed — 关掉总开关后设置面板 404（真 bug，死锁）
