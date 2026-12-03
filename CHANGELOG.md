@@ -2,6 +2,34 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)。
 
+## [0.7.0] - 2026-12-03
+
+### Fixed — 关掉总开关后设置面板 404（真 bug，死锁）
+
+**症状**：设置 → BnnBot 自治调度器 显示「读不到配置：HTTP 404（响应不是 JSON）」。
+**触发**：主人自己把 `enabled` 关掉之后。
+
+**根因**：`lib/index.js` 里第一行就是
+
+```js
+if (!cfg.enabled) return undefined;   // ← 提前退出
+installSettingsRoute(...);            // ← 永远执行不到
+```
+
+于是形成死锁：关掉功能 ⇒ 面板端点没注册 ⇒ 404 ⇒ **没法在 UI 里再打开它**。
+
+代码注释里其实记过一次同类事故（`return ctx` 导致插件加载失败 ⇒ 端点 404、面板不出现），
+那次修的是返回值，但 `enabled` 的提前 return 又造成了同一个症状。
+
+**修法**：**设置面板无条件挂载**，`enabled` 只挡下面的调度/自检/升级逻辑。
+语义上 `enabled` 是「业务功能开关」，不是「插件存在与否」。
+（对比 bnnbotbox：它的 installSettingsRoute 在 enabled 判断之前，所以从没出过这问题。）
+
+### 验证
+
+- 关掉 enabled → 面板仍可打开 → 能重新启用 ✅
+- 端点 handshake 从 404 恢复 200 ✅
+- 14 个设置项逐字段写测试全部通过 ✅
 ## [0.6.0] - 2026-12-02
 
 ### Fixed — 设置页「读不到配置：缺少有效令牌」（与 dsh-bnnbotbox 同一个 bug）
