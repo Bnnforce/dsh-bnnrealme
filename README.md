@@ -1,5 +1,10 @@
 # dsh-bnnrealme
 
+![version](https://img.shields.io/badge/version-0.8.0-blue)
+![license](https://img.shields.io/badge/license-MIT-green)
+![platform](https://img.shields.io/badge/platform-Android-lightgrey)
+
+
 Bnn 自治调度器 —— 一个 DSH 插件，负责「她自己运转」。
 
 ## 它做什么
@@ -124,3 +129,18 @@ npm test        # 18 个断言：日期边界、时间解析、路径推导
 ## 许可
 
 MIT
+
+## 相关仓库
+
+| 仓库 | 作用 |
+|---|---|
+| [BnnBot-Suite](https://github.com/Bnnforce/BnnBot-Suite) | 套组部署总入口 |
+| [dsh-bnnbotbox](https://github.com/Bnnforce/dsh-bnnbotbox) | 人格 + 记忆插件 |
+| [dsh-bnnrealme](https://github.com/Bnnforce/dsh-bnnrealme) | **本仓库**（自治调度器） |
+| [dsh-qqbot-bnn-custom](https://github.com/Bnnforce/dsh-qqbot-bnn-custom) | 群聊玩法扩展包 |
+| [dsh-bnntasks-ui](https://github.com/Bnnforce/dsh-bnntasks-ui) | 任务中心面板 |
+
+## 问题反馈
+
+<https://github.com/Bnnforce/dsh-bnnrealme/issues>
+
