@@ -1,10 +1,5 @@
 # dsh-bnnrealme
 
-![version](https://img.shields.io/badge/version-0.8.0-blue)
-![license](https://img.shields.io/badge/license-MIT-green)
-![platform](https://img.shields.io/badge/platform-Android-lightgrey)
-
-
 Bnn 自治调度器 —— 一个 DSH 插件，负责「她自己运转」。
 
 ## 它做什么
@@ -30,14 +25,7 @@ Bnn 自治调度器 —— 一个 DSH 插件，负责「她自己运转」。
 
 ## 她能自己改什么（自主范围）
 
-主人 2026-11-28 定原则、2026-12-02 再次放宽：**范围全放开，靠机制保证不搞坏。**
-
-**允许改动的根目录**：
-
-```
-/sdcard/DSH        工作区（含 .repos 仓库、人格、文档、代码）
-~/.dsh             DSH 配置、插件源码、数据、qqbot-settings
-```
+主人 2026-11-28 定的原则：**范围全放开，靠机制保证不搞坏。**
 
 | 能改 | 举例 |
 |---|---|
@@ -45,31 +33,10 @@ Bnn 自治调度器 —— 一个 DSH 插件，负责「她自己运转」。
 | ✅ 她自己的规则 | `Bot/自我/我的规则.md` |
 | ✅ 人格规则 | `Bot/人格/规则/*.md` |
 | ✅ 角色卡 | `Bot/人格/角色卡/爱莉希雅.md` |
-| ✅ 代码 | 扩展包、插件本体、任务清单、**仓库里的源码** |
+| ✅ 代码 | 扩展包、插件本体、任务清单 |
 | ✅ 数据 | 除用户数据外的一切 |
 
-**仍然拒绝的只有**：
-
-| 拒绝 | 为什么 |
-|---|---|
-| `/system` `/proc` `/sys` 等 | **防误伤设备**，不是防她改项目 |
-| 别的 App 私有目录 | 同上 |
-| 路径穿越（`../`） | 防字符串拼接出意外 |
-
-### 风险分级（2026-12-02 取代禁止名单）
-
-不再有「禁止修改」名单，改成按风险决定验证强度：
-
-| 风险 | 判定 | 验证级别 |
-|---|---|---|
-| **high** | 自治系统自身、安全规则、调度器、刹车 | **full**（全量回归） |
-| **medium** | 任何代码文件、人格配置 | normal（语法+预检） |
-| **low** | 数据、文档 | quick |
-
-**自举保护**：它可以改验证器本身 —— 但下一轮用的是改后的验证器。
-改坏了 ⇒ full 回归失败 ⇒ 自动回滚 ⇒ 连续 3 次降级只读。
-
-**它必须保持验证器可用，否则自己也活不下去。**
+**唯一硬边界**：路径穿越（`../`）—— 这不是防她，是防字符串拼接出意外。
 
 ### 怎么保证不搞坏
 
@@ -88,31 +55,9 @@ SAFE 放行 / HIGH 留痕放行 / BLOCK 一律拒。
 ## 安装
 
 ```bash
-# 放到 DSH 的插件目录（路径要与你的 DSH 实际 home 一致）
-cp -r dsh-bnnrealme "${DSH_HOME:-$HOME/.dsh}/plugins/"
+# 放到 DSH 的插件目录
+cp -r dsh-bnnrealme /data/data/com.dsharnessmobile.shell/files/home/.dsh/plugins/
 ```
-
-> `DSH_HOME` 已含 `.dsh`，所以不用再拼一层。Android 上通常是
-> `/data/data/<你的DSH包名>/files/home/.dsh`。
-
-### 跑测试
-
-```bash
-npm test        # 18 个断言：日期边界、时间解析、路径推导
-```
-
-覆盖的是最容易写错的纯函数：
-
-| 模块 | 测什么 |
-|---|---|
-| `lib/schedule.mjs` | `dayKeyOf` 跨零点、`parseAt` 合法性、`dueAtOf` 跨天 |
-| `lib/autonomy.mjs` | `fingerprintOf` 数字归一化（去重键） |
-| `lib/paths.mjs` | `workspaceRoot` 推导不返回带尾斜杠 |
-
-> 2026-12-02 之前这个包的 `npm test` 是假的 —— 脚本写着
-> `node test/run-all.mjs 2>/dev/null || echo "no test dir"`，
-> 而根本没有 test 目录，`2>/dev/null` 藏了错误、`|| echo` 永远返回 0。
-> CI 接了会**假绿**。现在是真的测试。
 
 ## 命令
 
@@ -127,26 +72,27 @@ npm test        # 18 个断言：日期边界、时间解析、路径推导
 见 [PRIVACY.md](docs/PRIVACY.md)。核心：日报不含 openid，自我文件不上传。
 
 
-## 开发文档
-
-| 文档 | 讲什么 |
-|---|---|
-| [插件开关规范](docs/插件开关规范.md) | 三层开关模型与血案录 |
-## 许可
-
-MIT
-
 ## 相关仓库
 
 | 仓库 | 作用 |
 |---|---|
 | [BnnBot-Suite](https://github.com/Bnnforce/BnnBot-Suite) | 套组部署总入口 |
 | [dsh-bnnbotbox](https://github.com/Bnnforce/dsh-bnnbotbox) | 人格 + 记忆插件 |
-| [dsh-bnnrealme](https://github.com/Bnnforce/dsh-bnnrealme) | **本仓库**（自治调度器） |
+| [dsh-bnnrealme](https://github.com/Bnnforce/dsh-bnnrealme) **← 本仓库** | 自治调度器 |
 | [dsh-qqbot-bnn-custom](https://github.com/Bnnforce/dsh-qqbot-bnn-custom) | 群聊玩法扩展包 |
 | [dsh-bnntasks-ui](https://github.com/Bnnforce/dsh-bnntasks-ui) | 任务中心面板 |
 
+## 开发文档
+
+| 文档 |
+|---|
+| [插件开关规范](docs/插件开关规范.md) |
+## 许可
+
+MIT
+
 ## 问题反馈
 
-<https://github.com/Bnnforce/dsh-bnnrealme/issues>
+发现 bug 或有建议，请提 Issue：
 
+<https://github.com/Bnnforce/dsh-bnnrealme/issues>

@@ -22,7 +22,9 @@
     "LICENSE",
     "CHANGELOG.md",
     "CONTRIBUTING.md",
-    "THIRD-PARTY.md"
+    "THIRD-PARTY.md",
+    "locale/*.json",
+    "icon.svg"
   ],
   "keywords": [
     "dsh",
@@ -44,7 +46,6 @@
     "manifestVersion": 1,
     "client": {
       "platform": "web",
-      "immediately": true,
       "inject": [
         "@deepseek-ai/dsh-client-ui-settings",
         "@deepseek-ai/dsh-client-ui-slots"
@@ -57,7 +58,9 @@
     },
     "./package.json": "./package.json",
     "./cordis.patch.yml": "./cordis.patch.yml",
-    "./client": "./client/settings.js"
+    "./client": "./client/settings.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
   },
   "scripts": {
     "test": "node test/run-all.mjs"
