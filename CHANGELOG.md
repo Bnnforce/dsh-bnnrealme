@@ -2,6 +2,37 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)。
 
+## [0.9.0] - 2026-12-07
+
+### 修复 — 路径推导：优先分区布局，堵住旧路径自我强化
+
+**症状**：`/sdcard/DSH/Bot`（旧路径）删了无数次还会自己回来。
+
+**根因**（一条自我强化的循环）：
+
+```
+① workspaceRoot() 的「③ 常见位置」只查 {ws}/Bot
+② 工作区重构后 Bot 在 {ws}/01-运行时/Bot ⇒ ③ 恒失败
+③ 落到 ④ 回退 '/sdcard/DSH'
+④ botRoot() 返回 /sdcard/DSH/Bot（旧路径）
+⑤ 日报写进去 ⇒ 旧路径被创建
+⑥ 下次探测时 {ws}/Bot 碰巧存在 ⇒ ③ 成功 ⇒ 返回旧布局
+```
+
+**每一步都「看起来正常」，合起来就是删不掉的幽灵目录。**
+
+**修复**：
+
+- `workspaceRoot()` 的 ③ 段先查 `{ws}/01-运行时/Bot/dshqqbot`，再查 `{ws}/Bot/dshqqbot`
+- `botRoot()` 做一次归一：`workspaceRoot()/Bot` 不存在但 `/01-运行时/Bot` 存在时用后者
+
+### 文档
+
+- 补齐开源上架门面（LICENSE / PRIVACY / SECURITY / THIRD-PARTY / CONTRIBUTING）
+- 补齐开发规范文档
+
+---
+
 ## [0.8.0] - 2026-12-03
 
 ### Added — L1 功能总开关（按《插件开关规范》实现）
