@@ -18,14 +18,23 @@ ACTIVITY="com.dsharnessmobile.shell/.MainActivity"
 #   优先 BNN_WORKSPACE_ROOT，其次常见位置探测，最后回退本机历史值。
 WS="${BNN_WORKSPACE_ROOT:-}"
 if [ -z "$WS" ]; then
-  if [ -d "/sdcard/DSH/Bot" ]; then WS="/sdcard/DSH"
-  elif [ -d "$HOME/DSH/Bot" ]; then WS="$HOME/DSH"
-  else WS="/sdcard/DSH"; fi
+  # ★ 2026-12-06 修复：2026-12-06 工作区重构后 Bot 挪到了 01-运行时/Bot，
+  #   旧探测条件 [ -d "$WS/Bot" ] 恒不成立（只能靠 else 兜底碰巧蒙对 WS），
+  #   而 INTENT_FILE / ALERT_FILE 仍拼着旧的 "$WS/Bot/..." —— 两个文件路径全失效：
+  #   重启意图永远读不到、连续失败告警永远写不出来。这里改为逐层探测 Bot 实际位置。
+  for _cand in "/sdcard/DSH" "$HOME/DSH" "${BNN_WORKSPACE_ROOT:-}"; do
+    [ -z "$_cand" ] && continue
+    if [ -d "$_cand/01-运行时/Bot" ] || [ -d "$_cand/Bot" ]; then WS="$_cand"; break; fi
+  done
+  [ -z "$WS" ] && WS="/sdcard/DSH"
 fi
 
+# Bot 根：兼容新旧两种布局（01-运行时/Bot 优先）
+if [ -d "$WS/01-运行时/Bot" ]; then BOT="$WS/01-运行时/Bot"; else BOT="$WS/Bot"; fi
+
 BACKUP_ROOT="$WS/.backup"
-INTENT_FILE="$WS/Bot/dshqqbot/.qqbot-extensions/data/restart-intent.json"
-ALERT_FILE="$WS/Bot/维护/autopilot/GUARD-ALERT.md"
+INTENT_FILE="$BOT/dshqqbot/.qqbot-extensions/data/restart-intent.json"
+ALERT_FILE="$BOT/维护/autopilot/GUARD-ALERT.md"
 MAX_FAIL=3
 
 fail_count=0
