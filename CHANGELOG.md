@@ -2,6 +2,38 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)。
 
+## [0.9.1] - 2026-12-09
+
+### 归档说明
+
+本插件已归档，功能迁移到 [dsh-bnnbotbox](https://github.com/Bnnforce/dsh-bnnbotbox) 3.20.0 的 `lib/autopilot/`。
+
+### 为什么归档
+
+盘查后发现核心能力（自主编排 / 方向卡 / 自主造物）**实测零产出**：
+
+| 能力 | 执行次数 | 实际产出 |
+|---|---|---|
+| 自主造物 | 184 次 | 0（55 次 no-route、48 次 no-plan） |
+| 自主维护 | 58 次 | 0（只报 healthy:true） |
+| 自主编排 | — | 12-05 后无产出 |
+
+同时真正在工作的部分（日报 / 自检 / 上游检查 / 安全重启）不需要单独一个插件。
+
+### 迁走的模块
+
+report / selfcheck / upstream / repo-sync / restart / schedule / paths
+→ `dsh-bnnbotbox/lib/autopilot/`
+
+**没迁**：autonomy.mjs（自主编排，实测无产出，直接删）
+
+### 行为变化
+
+**只查不升**：旧实现 autoUpgrade=true 会自动执行升级；
+迁移后只写进日报，由主人决定。
+
+---
+
 ## [0.9.0] - 2026-12-07
 
 ### 修复 — 路径推导：优先分区布局，堵住旧路径自我强化

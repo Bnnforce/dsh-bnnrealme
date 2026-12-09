@@ -1,98 +1,48 @@
 # dsh-bnnrealme
 
-Bnn 自治调度器 —— 一个 DSH 插件，负责「她自己运转」。
+> ⚠️ **本仓库已归档（2026-12-09）**
+>
+> 功能已迁移到 [dsh-bnnbotbox](https://github.com/Bnnforce/dsh-bnnbotbox) 的 `lib/autopilot/`。
 
-## 它做什么
+## 为什么归档
 
-| 能力 | 说明 |
+盘查后发现本插件的核心能力（自主编排 / 方向卡 / 自主造物）**实测零产出**：
+
+| 能力 | 执行次数 | 实际产出 |
+|---|---|---|
+| 自主造物 | 184 次 | 0（55 次 `no-route`、48 次 `no-plan`） |
+| 自主维护 | 58 次 | 0（只报 `healthy:true`） |
+| 自主编排 | — | 12-05 后无产出 |
+
+同时，**真正在工作的部分**（日报 / 自检 / 上游检查 / 安全重启）
+不需要单独一个插件 —— 迁进主插件更省维护成本。
+
+## 迁走了什么
+
+| 模块 | 去向 |
 |---|---|
-| **每日自检** | 跑全量检查 + preflight + 发版检查，发现问题记录日报 |
-| **上游升级** | 查 qqbot 插件新版，patch 级自动升（三道关后），minor/major 只报告 |
-| **群聊理解** | 话题识别 + 群氛围（占位，待接入） |
-| **重启守护** | 独立守护脚本，DSH 死了自动恢复 |
-| **日报** | 每天生成一份 markdown 日报 |
+| `report.mjs` 日报 | `dsh-bnnbotbox/lib/autopilot/report.mjs` |
+| `selfcheck.mjs` 自检 | `dsh-bnnbotbox/lib/autopilot/selfcheck.mjs` |
+| `upstream.mjs` 上游检查 | `dsh-bnnbotbox/lib/autopilot/upstream.mjs` |
+| `repo-sync.mjs` 版本同步 | `dsh-bnnbotbox/lib/autopilot/repo-sync.mjs` |
+| `restart.mjs` 安全重启 | `dsh-bnnbotbox/lib/autopilot/restart.mjs` |
+| `schedule.mjs` 调度 | `dsh-bnnbotbox/lib/autopilot/schedule.mjs` |
+| `paths.mjs` 路径 | `dsh-bnnbotbox/lib/autopilot/paths.mjs` |
 
-## 它不做什么（安全边界）
+**没迁的**：`autonomy.mjs`（自主编排）—— 实测无产出，直接删除。
 
-- ❌ **不自动升级 DSH 运行时**（由用户手动处理）
-- ❌ 不自动升级 APK 壳
-- ❌ **不实现**人格系统（那是 dsh-bnnbotbox 的职责）
-- ❌ **不实现**群聊玩法（那是 dsh-qqbot-bnn-custom 的职责）
+## 行为变化
 
-> ⚠️ 「不实现」≠「不碰」。人格的**自我进化**由她自己负责
-> （见 dsh-bnnbotbox 的 Bot/自我/ 与 Feedback 审查），
-> 本插件只提供调度能力，不限制也不代替她成长。
+迁移后有一处主动收窄：
 
-## 她能自己改什么（自主范围）
+> **只查不升。** 旧实现配置 `autoUpgrade=true` 时会自动执行上游升级；
+> 现在只写进日报，由主人决定 —— 主人不在场时不该改用户的插件目录。
 
-主人 2026-11-28 定的原则：**范围全放开，靠机制保证不搞坏。**
+## 历史
 
-| 能改 | 举例 |
-|---|---|
-| ✅ 自我认知 | `Bot/自我/我是谁.md`、`我想要什么.md` |
-| ✅ 她自己的规则 | `Bot/自我/我的规则.md` |
-| ✅ 人格规则 | `Bot/人格/规则/*.md` |
-| ✅ 角色卡 | `Bot/人格/角色卡/爱莉希雅.md` |
-| ✅ 代码 | 扩展包、插件本体、任务清单 |
-| ✅ 数据 | 除用户数据外的一切 |
+- v0.9.0（2026-12-07）是本仓库最后一个版本
+- 完整变更记录见 [CHANGELOG.md](./CHANGELOG.md)
 
-**唯一硬边界**：路径穿越（`../`）—— 这不是防她，是防字符串拼接出意外。
+## 许可证
 
-### 怎么保证不搞坏
-
-放开的是权限，加严的是机制：
-
-| 层 | 机制 |
-|---|---|
-| 改前 | 备份到 `.snapshot/日期/` |
-| 改后 | 验证（md 非空 / json 可解析 / js 语法过 `node --check`） |
-| 失败 | **自动回滚**，文件回到改前 |
-| 留痕 | 全部记进 `我的变化记录.md` |
-
-高危操作（删文件/改系统/不可恢复命令）走 `lib/risk-review.mjs` 三档审查：
-SAFE 放行 / HIGH 留痕放行 / BLOCK 一律拒。
-
-## 安装
-
-```bash
-# 放到 DSH 的插件目录
-cp -r dsh-bnnrealme /data/data/com.dsharnessmobile.shell/files/home/.dsh/plugins/
-```
-
-## 命令
-
-| 命令 | 作用 |
-|---|---|
-| `/自治状态` | 查看自检 + 上游状态 |
-| `/自治日报` | 生成并查看当天日报 |
-| `/自治回滚` | 列出可用备份 |
-
-## 隐私
-
-见 [PRIVACY.md](docs/PRIVACY.md)。核心：日报不含 openid，自我文件不上传。
-
-
-## 相关仓库
-
-| 仓库 | 作用 |
-|---|---|
-| [BnnBot-Suite](https://github.com/Bnnforce/BnnBot-Suite) | 套组部署总入口 |
-| [dsh-bnnbotbox](https://github.com/Bnnforce/dsh-bnnbotbox) | 人格 + 记忆插件 |
-| [dsh-bnnrealme](https://github.com/Bnnforce/dsh-bnnrealme) **← 本仓库** | 自治调度器 |
-| [dsh-qqbot-bnn-custom](https://github.com/Bnnforce/dsh-qqbot-bnn-custom) | 群聊玩法扩展包 |
-| [dsh-bnntasks-ui](https://github.com/Bnnforce/dsh-bnntasks-ui) | 任务中心面板 |
-
-## 开发文档
-
-| 文档 |
-|---|
-| [插件开关规范](docs/插件开关规范.md) |
-## 许可
-
-MIT
-
-## 问题反馈
-
-发现 bug 或有建议，请提 Issue：
-
-<https://github.com/Bnnforce/dsh-bnnrealme/issues>
+MIT，见 [LICENSE](./LICENSE)。
